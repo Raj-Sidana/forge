@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { FEATURES, PLACEHOLDERS, STEPS, SUGGESTIONS } from "@/lib/data";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ArrowRight, ChevronRight, Key } from "lucide-react";
-import { mergeClassNames } from "@base-ui/react";
 
 export default function Home() {
   const { isSignedIn } = useAuth();
@@ -324,7 +323,7 @@ export default function Home() {
         <SectionLabel>Everything you need</SectionLabel>
         <SectionHeading gray="From prompt" blue="to production"/>
 
-        <div className="mx-auto grid max-w-5xl grid-cols-l gap-px overflow-hidden
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-px overflow-hidden
         rounded-2xl border border-white/6 bg-white/6 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({icon: Icon, label, desc}) => {
             return (
@@ -425,7 +424,7 @@ export default function Home() {
         <SignInButton mode="modal">
           <Button
           size="lg"
-          className="relative"h-11 rounded-full bg-white px-8>
+          className="relative h-11 rounded-full bg-white px-8">
             Get started free
             <ChevronRight className="h-4 w-4"/>
           </Button>
