@@ -1,4 +1,17 @@
+"use client";
+
 import { FileData, StatusStep } from "@/types/workspace";
+import { useState } from "react";
+import {
+    SandpackProvider,
+    SandpackLayout,
+    SandpackCodeEditor,
+    SandpackPreview,
+    SandpackFileExplorer,
+    useSandpack,
+} from "@codesandbox/sandpack-react";
+import { dracula } from "@codesandbox/sandpack-themes";
+
 
 const PLACEHOLDER_FILES = {
 "/App.js": {
@@ -59,5 +72,31 @@ export function CodePanel({
     statusLog,
     onFilePatch: _onFilePatch,
 }: CodePanelProps){
+    const [activeTab, setActiveTab] = useState<ActiveTab>("preview");
+
+    const files = fileData?.files ?? PLACEHOLDER_FILES;
     
+    const dependencies = {
+        ...BASE_DEPENDENCIES,
+        ...(fileData?.dependecies ?? {}),
+    };
+
+    const filePathKey = Object.keys(files).sort().join("|");
+
+    return(
+        <div>
+            <SandpackProvider
+            key={filePathKey}
+            template="react"
+            theme={dracula}
+            files={files}
+            customSetup={{ dependencies }}
+            options={{
+                // Tailwind v3 CDN - injected into every preview iframe
+                externalResources: ["https://cdn.tailwind.com"],
+                recompileMode: "delayed",
+                recompileDelay: 500,
+            }}></SandpackProvider>
+        </div>
+    )
 }
