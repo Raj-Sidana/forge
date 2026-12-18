@@ -15,7 +15,12 @@ const WorkspacePage = async ({ searchParams }: WorkspacePageProps) =>{
 
 const { prompt, id } = await searchParams;
 
-return <WorkspaceClient/>
+return <WorkspaceClient
+        initialPrompt={prompt ?? null}
+        userCredits={10} // placeholder until DB read in Step B
+        userId={userId}
+        userPlan="free"  // placeholder until DB read in Step B
+        />
 };
 
 export default WorkspacePage;

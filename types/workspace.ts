@@ -1,4 +1,4 @@
-export type MessageRole = "user | "assistant";
+export type MessageRole = "user" | "assistant";
 
 export interface Message {
     role: MessageRole;
@@ -20,14 +20,14 @@ export interface StatusStep {
 }
 
 export interface WorkspaceData {
-    id; string;
-    title: sting | null;
+    id: string;
+    title: string | null;
     messages: unknown;
     fileData: unknown;
 }
 
 export interface WorkspaceUser {
     id: string;
-    credits; number;
+    credits: number;
     plan: string;
 }

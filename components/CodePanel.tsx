@@ -1,7 +1,7 @@
 "use client";
 
 import { FileData, StatusStep } from "@/types/workspace";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     SandpackProvider,
     SandpackLayout,
@@ -11,6 +11,8 @@ import {
     useSandpack,
 } from "@codesandbox/sandpack-react";
 import { dracula } from "@codesandbox/sandpack-themes";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import { Code2, Eye } from "lucide-react";
 
 
 const PLACEHOLDER_FILES = {
@@ -66,6 +68,110 @@ interface CodePanelProps {
     onFilePatch: (patches: FileData) => void;
 }
 
+function SandpackInner({
+    fileData,
+    isGenerating,
+    activeTab,
+    setActiveTab,
+}: {
+    fileData: FileData | null;
+    isGenerating: boolean;
+    activeTab: ActiveTab;
+    setActiveTab: (t: ActiveTab) => void;
+    // TODO: statusLog, onImprove, onFixError, appTitle, isImproving, isProUse
+    }) {
+        const { sandpack, listen } = useSandpack();
+        // TODO: listen -- imported from useSandpack for error detection
+
+        // -- Push file updates into Sandpack without remounting
+        // We key SandpackProvider on hte file PATH SET only.
+        // When file CONTENTS change (after generation), we push them via updateFile()
+        // so Sandpack stays mounted and the preview refreshes in place.
+
+        const prevFileRef = useRef<Record<string, { code: string }>>({});
+        useEffect(() => {
+            if (!fileData?.files) return;
+            const prev = prevFileRef.current;
+
+            for (const [path, { code }] of Object.entries(fileData.files)) {
+                if (prev[path]?.code !== code) {
+                    sandpack.updateFile(path,code);
+                }
+            }
+            prevFileRef.current = fileData.files;
+        }, [fileData?.files]);
+        return (
+            <Tabs 
+            value={activeTab}
+            onValueChange={(v) => setActiveTab(v as ActiveTab)}
+            className="flex h-full flex-col gap-0">
+
+                <div className="flex items-center justify-between border-b border-white/6 px-2">
+                <TabsList
+                variant="line"
+                className="h-auto gap-0 rounded-none bg-transparent p-0">
+                <TabsTrigger className="border-b-2 pt-2" value="code">
+                    <Code2 className="h-3.5 w-3.5"/>
+                    Code
+                </TabsTrigger>
+                <TabsTrigger className="border-b-2 pt-2" value="preview">
+                    <Eye className="h-3.5 w-3.5"/>
+                    Preview
+                </TabsTrigger>
+                </TabsList>
+
+                {/* TODO: Improve with AI button (Pro/Starter only, PricingModal for free) */}
+                {/* TODO: DOwnload ZIP button*/}
+                </div>
+
+                <div className="relative flex-1 overflow-hidden">
+                    {/* TODO: loading overlay */}
+
+                    <SandpackLayout
+                    style={{
+                        height: "100%",
+                        border: "none",
+                        borderRadius: 0,
+                        background: "transparent",
+                    }}>
+
+                        <TabsContent 
+                        value="preview"
+                        keepMounted
+                        className="mt-0 h-full w-full">
+                            <SandpackPreview 
+                            style={{ height: "100%", background: "#0a0a0a" }}
+                            showOpenInCodeSandbox={false}/>
+                            </TabsContent>
+
+
+                        <TabsContent 
+                        value="code"
+                        keepMounted
+                        className="mt-0 flex h-full w-full">
+                            
+                            <SandpackFileExplorer 
+                            style={{
+                                height: "100%",
+                                width: "100px",
+                                borderRight: "0.5px solid rgba(255,255,255,0.08)",
+                            }}/>
+                            <SandpackCodeEditor 
+                            style={{ height: "100%", flex: 1 }}
+                            showTabs
+                            showLineNumbers
+                            showInlineErrors
+                            closableTabs
+                            readOnly
+                            // readOnly - users modify via prompts, not direct editing 
+                            />
+                            </TabsContent>
+                    </SandpackLayout>
+                </div>
+            </Tabs>
+        )
+    }
+
 export function CodePanel({
     fileData,
     isGenerating,
@@ -84,19 +190,27 @@ export function CodePanel({
     const filePathKey = Object.keys(files).sort().join("|");
 
     return(
-        <div>
+        <div className="flex flex-1 flex-col overflow-hidden">
             <SandpackProvider
             key={filePathKey}
             template="react"
             theme={dracula}
             files={files}
             customSetup={{ dependencies }}
+            style={{ height: "100%" }}
             options={{
                 // Tailwind v3 CDN - injected into every preview iframe
-                externalResources: ["https://cdn.tailwind.com"],
+                externalResources: ["https://cdn.tailwindcss.com"],
                 recompileMode: "delayed",
                 recompileDelay: 500,
-            }}></SandpackProvider>
+            }}>
+                <SandpackInner
+                fileData={fileData}
+                isGenerating={isGenerating}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                />
+            </SandpackProvider>
         </div>
     )
 }
