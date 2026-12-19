@@ -5,6 +5,7 @@ import React, { useRef, useState } from 'react'
 import { BlueTitle } from './reusables';
 import PricingModal from './PricingModal';
 import { cn } from 'cn';
+import ReactMarkdown from "react-markdown";
 
 
 interface ChatPanelProps {
@@ -41,6 +42,18 @@ const ChatPanel = ({
     const hasAuthSubmittedRef = useRef(false);
     const noCredits = credits <= 0;
     const canSubmit = input.trim().length > 0 && !isGenerating && !isImproving && !noCredits;
+
+    const msgs = [
+        {
+            role: "user",
+            content: "Build me a todo list app with dark theme"
+        },
+        {
+            role: "assistant",
+            content:
+            "I have buit a todo list app with dark theme and it is running on localhost:3000lt a "
+        },
+    ];
     
 return (
 <div className="flex w-[320px] shrink-0 flex-col bg-[#0d0d0d]">
@@ -71,6 +84,34 @@ return (
                 </p>
             </div>
         )}
+
+        <div className="space-y-4">
+            {messages.map((msg,i)=>(
+                <div key={i}>
+                    {msg.role === "user" ? (
+                    <div className="flex items-start justify-end gap-2">
+                        <div className="max-w-[85%] space-y-1.5">
+                            {/* TODO: show msg.imageUrl thumbnail if present */}
+                            <div className="rounded-2xl rounded-br-sm bg-white/10 px-3.5 py-2.5">
+                            <p className="text-[13px] leading-relaxed text-white/80 wrap-break-word">
+                            {msg.content}
+                            </p>
+                            </div>
+                        </div>
+                    </div> 
+                    ) : (
+                        <div className="flex items-start gap-2">
+                            <div className="min-w-0 rounded-2xl rounded-tl-sm bg-white/5 px-3.5 py-2.5">
+                            <p className="text-[13px] leading-relaxed text-white/70 wrap-break-word">
+                            {msg.content}
+                            </p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            ))}
+        </div>
+        
     </div>
     </div>
 )
